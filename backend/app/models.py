@@ -626,3 +626,13 @@ class ExportRun(Timestamped, Base):
     transferred_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     remote_path: Mapped[str | None] = mapped_column(String(700), nullable=True)
     transfer_error: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+
+
+class ExportTransferSuccess(Base):
+    __tablename__ = "export_transfer_successes"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    export_run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("export_runs.id", ondelete="CASCADE"), index=True
+    )
+    transferred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

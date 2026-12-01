@@ -7,6 +7,7 @@ from app.api.dependencies import DatabaseSession
 from app.config import get_settings
 from app.schemas import AppInfoResponse, HealthResponse
 from app.api.auth import router as auth_router
+from app.api.bicockpit import router as bicockpit_router
 from app.api.configuration import router as configuration_router
 from app.api.capture import router as capture_router
 from app.api.dealerships import router as dealerships_router
@@ -17,6 +18,7 @@ from app.api.users import router as users_router
 
 router = APIRouter()
 router.include_router(auth_router)
+router.include_router(bicockpit_router)
 router.include_router(configuration_router)
 router.include_router(capture_router)
 router.include_router(dealerships_router)

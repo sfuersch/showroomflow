@@ -1,7 +1,8 @@
 from functools import lru_cache
 from typing import Literal
+from uuid import UUID
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -32,6 +33,8 @@ class Settings(BaseSettings):
     storage_secret_key: str = "development-only-change-me"
     storage_bucket: str = "showroomflow"
     retention_days: int = Field(default=90, ge=1)
+    bicockpit_export_token: SecretStr | None = None
+    bicockpit_dealership_id: UUID | None = None
     processing_provider: Literal["disabled", "remove_bg"] = "disabled"
     processing_queue: str = "showroomflow-processing"
     remove_bg_api_key: str | None = None
