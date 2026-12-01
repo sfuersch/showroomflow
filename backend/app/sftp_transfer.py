@@ -12,14 +12,20 @@ import ssl
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import paramiko
 from cryptography.fernet import Fernet, InvalidToken
 
 from app.config import Settings, get_settings
 from app.database import SessionLocal
-from app.models import DealershipSftpSettings, ExportRun, JobStatus, VehicleJob
+from app.models import (
+    DealershipSftpSettings,
+    ExportRun,
+    ExportTransferSuccess,
+    JobStatus,
+    VehicleJob,
+)
 from app.storage import ObjectStorage
 
 
@@ -426,7 +432,9 @@ def transfer_export_run(export_run_id: str) -> None:
             remote_filename = render_filename(config.filename_template, job.vin)
             remote_path = upload_archive(config, runtime, remote_filename, content)
             export_run.transfer_status = "completed"
-            export_run.transferred_at = datetime.now(timezone.utc)
+            transferred_at = datetime.now(UTC)
+            export_run.transferred_at = transferred_at
+            db.add(ExportTransferSuccess(export_run_id=identifier, transferred_at=transferred_at))
             export_run.remote_path = remote_path
             job.status = JobStatus.COMPLETED
             db.commit()
